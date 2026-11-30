@@ -16,7 +16,7 @@ Study Buddy turns your class notes into practice quizzes. You paste notes into t
 | Frontend | HTML, CSS, plain JavaScript (`fetch` calls), one page |
 | Backend | Python 3 + Flask |
 | Database | SQLite (file `study_buddy.db`, created automatically) |
-| AI feature | Google Gemini API (`gemini-2.5-flash`, free tier), called from the server |
+| AI feature | Google Gemini API (`gemini-3.8-flash`, free tier), called from the server |
 | AI coding assistant | Claude|
 
 ### How the parts connect

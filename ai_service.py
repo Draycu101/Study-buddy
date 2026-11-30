@@ -31,18 +31,48 @@ NOTES:
 """
 
 
+DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_FALLBACKS = "gemini-3.7-flash,gemini-3.5-flash-lite"
+
+# Errors caused by the request itself (bad key, no permission, bad input) would
+# fail on every model, so we don't bother trying the fallbacks for these.
+NON_RETRYABLE_STATUS = {400, 401, 403}
+
+
 class AIError(Exception):
-    pass
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
+
+
+def _model_list():
+    """Primary model first, then the fallbacks, with duplicates removed."""
+    primary = os.environ.get("GEMINI_MODEL", "").strip() or DEFAULT_MODEL
+    fallbacks = os.environ.get("GEMINI_FALLBACK_MODELS", DEFAULT_FALLBACKS)
+    models = [primary] + [m.strip() for m in fallbacks.split(",") if m.strip()]
+    return list(dict.fromkeys(models))
 
 
 def generate_questions(notes, n=5):
-    """Return (questions, source_label)."""
+    """Return (questions, source_label).
+
+    Tries the primary model first; if it is overloaded, rate-limited, missing,
+    or returns an unusable reply, tries each fallback model in turn.
+    """
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or api_key == "your-api-key-here":
         return _demo_questions(notes, n), "demo mode (no API key)"
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-    text = _call_gemini(api_key, model, PROMPT.format(n=n, notes=notes))
-    return _parse_questions(text, n), model
+    prompt = PROMPT.format(n=n, notes=notes)
+    errors = []
+    for model in _model_list():
+        try:
+            text = _call_gemini(api_key, model, prompt)
+            return _parse_questions(text, n), model
+        except AIError as e:
+            if e.status in NON_RETRYABLE_STATUS:
+                raise
+            errors.append(f"{model}: {e}")
+    raise AIError("All AI models failed. Please try again in a minute.\n" + "\n".join(errors))
 
 
 def _call_gemini(api_key, model, prompt):
@@ -62,9 +92,11 @@ def _call_gemini(api_key, model, prompt):
             data = json.loads(resp.read())
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="ignore")[:300]
-        raise AIError(f"Gemini API error {e.code}: {detail}") from e
+        raise AIError(f"Gemini API error {e.code}: {detail}", status=e.code) from e
     except urllib.error.URLError as e:
         raise AIError(f"Could not reach Gemini API: {e.reason}") from e
+    except TimeoutError as e:
+        raise AIError("Gemini API timed out.") from e
     try:
         return data["candidates"][0]["content"]["parts"][0]["text"]
     except (KeyError, IndexError) as e:
