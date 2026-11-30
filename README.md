@@ -17,7 +17,7 @@ Study Buddy turns your class notes into practice quizzes. You paste notes into t
 | Backend | Python 3 + Flask |
 | Database | SQLite (file `study_buddy.db`, created automatically) |
 | AI feature | Google Gemini API (`gemini-2.5-flash`, free tier), called from the server |
-| AI coding assistant | Claude _(add any others you used)_ |
+| AI coding assistant | Claude|
 
 ### How the parts connect
 
@@ -65,8 +65,8 @@ Open **http://127.0.0.1:5000** in your browser.
 
 ## Contributions
 
-- **[Student 1]:** _e.g., planned the app with the AI assistant, built and tested the Gemini integration (`ai_service.py`), wrote the prompt, handled bad AI responses._
-- **[Student 2]:** _e.g., built the webpage and styling, connected the database (`database.py`), added the practice history feature, recorded the demo._
+- **Tommy Rasmussen:** _e.g., planned the app with the AI assistant, built and tested the Gemini integration (`ai_service.py`), wrote the prompt, handled bad AI responses._
+- **Andrew Rogers:** _e.g., built the webpage and styling, connected the database (`database.py`), added the practice history feature, recorded the demo._
 - **Both:** tested the full workflow, fixed bugs, wrote the README and reflection.
 
 ## Known limitations
