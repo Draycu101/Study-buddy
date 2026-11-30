@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Buddy – AI Practice Questions</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>📚 Study Buddy</h1>
+    <p>Paste your notes, let AI write practice questions, and come back to study any time.</p>
+  </header>
+
+  <main>
+    <!-- LEFT: input form + saved sessions -->
+    <aside>
+      <section class="card">
+        <h2>1. Enter your notes</h2>
+        <form id="gen-form">
+          <label for="title">Topic / title</label>
+          <input id="title" placeholder="e.g. Biology – Photosynthesis" maxlength="120">
+
+          <label for="notes">Your notes</label>
+          <textarea id="notes" rows="10" placeholder="Paste lecture notes or a textbook passage here..." required></textarea>
+          <button type="button" class="link" id="sample-btn">Use sample notes</button>
+
+          <label for="num">Number of questions</label>
+          <select id="num">
+            <option>3</option><option selected>5</option><option>8</option><option>10</option>
+          </select>
+
+          <button type="submit" id="gen-btn">✨ Generate questions with AI</button>
+          <p id="status" class="status" role="status"></p>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Saved study sessions</h2>
+        <p class="hint">Stored in the database — they stay after refresh or restart.</p>
+        <ul id="session-list"><li class="hint">Loading…</li></ul>
+      </section>
+    </aside>
+
+    <!-- RIGHT: results / quiz -->
+    <section class="card" id="results">
+      <div id="empty">
+        <h2>2. Practice</h2>
+        <p class="hint">Generate questions or open a saved session to start practicing.</p>
+      </div>
+      <div id="quiz" hidden>
+        <div class="quiz-head">
+          <div>
+            <h2 id="quiz-title"></h2>
+            <p class="hint" id="quiz-meta"></p>
+          </div>
+          <button class="danger" id="delete-btn" title="Delete this session">Delete</button>
+        </div>
+        <details>
+          <summary>Show original notes</summary>
+          <pre id="quiz-notes"></pre>
+        </details>
+        <form id="quiz-form"></form>
+        <div class="row">
+          <button id="check-btn">Check my answers</button>
+          <button class="secondary" id="retry-btn" hidden>Try again</button>
+          <span id="score" class="score"></span>
+        </div>
+        <h3>Practice history</h3>
+        <ul id="attempts"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
