@@ -1,7 +1,7 @@
 # Study Buddy – AI Practice Question Generator
 
-**Team:** _[Student 1 name]_ and _[Student 2 name]_
-**Course:** _[Course number]_ – Vibe Coding Project
+**Team:** Tommy Rasmussen and Andrew Rogers
+**Course:** CS 430 – Vibe Coding Project
 
 ## Description
 
