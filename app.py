@@ -75,6 +75,8 @@ def api_attempt(session_id):
     if not s:
         return jsonify(error="Not found"), 404
     answers = data.get("answers", {})
+    if not isinstance(answers, dict):
+        return jsonify(error="answers must be an object mapping question id to choice"), 400
     score = sum(1 for q in s["questions"] if str(answers.get(str(q["id"]))) == str(q["answer"]))
     total = len(s["questions"])
     database.save_attempt(session_id, score, total)
