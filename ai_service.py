@@ -148,7 +148,8 @@ def _demo_questions(notes, n):
         if not candidates:
             continue
         target = max(candidates, key=len)
-        distractors = random.sample([w for w in words if w.lower() != target.lower()] or ["none"], k=min(3, max(1, len(words) - 1)))
+        pool = [w for w in words if w.lower() != target.lower()]
+        distractors = random.sample(pool, k=min(3, len(pool)))
         while len(distractors) < 3:
             distractors.append("(none of these)")
         choices = distractors[:3] + [target]

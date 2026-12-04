@@ -22,6 +22,7 @@ def load_env_file(path=".env"):
 
 load_env_file()
 app = Flask(__name__)
+MAX_TITLE_LEN = 120
 database.init_db()
 
 
@@ -33,12 +34,18 @@ def index():
 @app.post("/api/generate")
 def api_generate():
     """User input -> AI processing -> database storage -> result returned to the page."""
-    data = request.get_json(silent=True) or {}
-    title = (data.get("title") or "").strip() or "Untitled notes"
-    notes = (data.get("notes") or "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="Request body must be a JSON object."), 400
+    title = data.get("title") or ""
+    notes = data.get("notes") or ""
+    if not isinstance(title, str) or not isinstance(notes, str):
+        return jsonify(error="title and notes must be text."), 400
+    title = title.strip()[:MAX_TITLE_LEN] or "Untitled notes"
+    notes = notes.strip()
     try:
         n = max(1, min(10, int(data.get("num_questions", 5))))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         n = 5
     if len(notes) < 50:
         return jsonify(error="Please paste at least a few sentences of notes (50+ characters)."), 400
@@ -57,20 +64,22 @@ def api_sessions():
     return jsonify(database.list_sessions())
 
 
-@app.get("/api/sessions/<int:session_id>")
+@app.get("/api/sessions/<int(max=9223372036854775807):session_id>")
 def api_session(session_id):
     s = database.get_session(session_id)
     return jsonify(s) if s else (jsonify(error="Not found"), 404)
 
 
-@app.delete("/api/sessions/<int:session_id>")
+@app.delete("/api/sessions/<int(max=9223372036854775807):session_id>")
 def api_delete(session_id):
     return jsonify(ok=database.delete_session(session_id))
 
 
-@app.post("/api/sessions/<int:session_id>/attempts")
+@app.post("/api/sessions/<int(max=9223372036854775807):session_id>/attempts")
 def api_attempt(session_id):
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="Request body must be a JSON object."), 400
     s = database.get_session(session_id)
     if not s:
         return jsonify(error="Not found"), 404

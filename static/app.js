@@ -109,29 +109,37 @@ $("sample-btn").addEventListener("click", () => {
 // ---------- Check answers and save the attempt ----------
 $("check-btn").addEventListener("click", async (e) => {
   e.preventDefault();
+  const btn = $("check-btn");
+  if (btn.disabled) return; // ignore double-clicks while the attempt is being saved
   const answers = {};
   document.querySelectorAll(".q").forEach((div) => {
     const picked = div.querySelector("input:checked");
     if (picked) answers[div.dataset.qid] = picked.value;
-    const correct = div.dataset.answer;
-    div.classList.add("checked");
-    div.querySelectorAll("label").forEach((label) => {
-      const input = label.querySelector("input");
-      input.disabled = true;
-      if (input.value === correct) label.classList.add("correct");
-      else if (input.checked) label.classList.add("wrong");
-    });
   });
+  btn.disabled = true;
   try {
     const r = await api(`/api/sessions/${current.id}/attempts`, { method: "POST", body: JSON.stringify({ answers }) });
+    // Only reveal answers and lock the quiz once the attempt was saved successfully.
+    document.querySelectorAll(".q").forEach((div) => {
+      const correct = div.dataset.answer;
+      div.classList.add("checked");
+      div.querySelectorAll("label").forEach((label) => {
+        const input = label.querySelector("input");
+        input.disabled = true;
+        if (input.value === correct) label.classList.add("correct");
+        else if (input.checked) label.classList.add("wrong");
+      });
+    });
     $("score").textContent = `Score: ${r.score} / ${r.total}`;
-    $("check-btn").hidden = true;
+    btn.hidden = true;
     $("retry-btn").hidden = false;
     const fresh = await api(`/api/sessions/${current.id}`);
     renderAttempts(fresh.attempts);
     loadSessions();
   } catch (err) {
-    alert(err.message);
+    alert("Could not save your attempt: " + err.message);
+  } finally {
+    btn.disabled = false;
   }
 });
 
@@ -142,7 +150,12 @@ $("retry-btn").addEventListener("click", (e) => {
 
 $("delete-btn").addEventListener("click", async () => {
   if (!current || !confirm(`Delete "${current.title}" and its practice history?`)) return;
-  await api(`/api/sessions/${current.id}`, { method: "DELETE" });
+  try {
+    await api(`/api/sessions/${current.id}`, { method: "DELETE" });
+  } catch (err) {
+    alert("Could not delete the session: " + err.message);
+    return;
+  }
   current = null;
   $("quiz").hidden = true;
   $("empty").hidden = false;
